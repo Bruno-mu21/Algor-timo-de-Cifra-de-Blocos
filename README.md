@@ -1,5 +1,51 @@
-O trabalho consistiu no desenvolvimento de um sistema distribuído de processamento de pontos 3D, no qual o servidor gera dados, coordena a distribuição dos blocos de processamento e reúne os resultados enviados pelos clientes, que por sua vez utilizam CUDA ou OpenCL para realizar as transformações. O processo inicia no servidor, onde o operador informa os valores de rotação, translação e escala nos eixos x, y e z. A partir desses parâmetros, o servidor gera uma matriz contendo 5 milhões de pontos aleatórios (x, y, z), além de uma segunda matriz de mesmo tamanho inicializada com coordenadas (0, 0, 0), destinada a armazenar o resultado final. Também é gerada a matriz 4x4 de transformação, que combina os parâmetros fornecidos. Para controle interno, o servidor cria ainda uma matriz booleana de 500 posições, inicialmente preenchida com falso, usada para marcar quais blocos (cada bloco contendo 10 mil pontos) já foram processados. Definida a estrutura, o servidor inicia o processamento distribuído e posiciona o índice de trabalho em 0.
+# 🔐 Algoritmo de Cifra de Blocos (Efeito Avalanche & Criptografia Simétrica)
 
-O protocolo de processamento segue uma interação contínua entre servidor e múltiplos clientes. Primeiro, o servidor envia aos clientes um aviso de início de processamento, junto com a matriz 4x4 de transformação. Ao receber o aviso, cada cliente solicita um pacote de dados. Quando o servidor recebe essa solicitação, verifica se a posição atual já atingiu os 5 milhões de pontos. Caso tenha atingido, responde com código 0, indicando que o processamento terminou; caso contrário, responde com código 1, informando a posição do próximo bloco e enviando 10 mil pontos correspondentes àquele trecho da matriz original. O cliente então aplica a transformação usando CUDA ou OpenCL e retorna ao servidor o bloco processado, indicando também a posição correspondente. O servidor recebe os resultados e armazena os novos pontos na matriz inicialmente zerada, na posição correta, e marca o bloco como processado na matriz booleana. O cliente volta a solicitar o próximo bloco, repetindo o ciclo até que todos os blocos tenham sido processados. Quando todos os valores da matriz booleana forem verdadeiros, o servidor conclui que o processo está completo e encerra a operação.
+> Implementação em **Java** de um algoritmo de cifra de blocos com foco na análise de propriedades criptográficas fundamentais, como difusão, confusão e o **Efeito Avalanche** (*Avalanche Effect*).
 
-Além disso, o trabalho prevê experimentação com diferentes tamanhos de blocos de processamento — 10K, 20K, 50K e 100K pontos por pacote — permitindo avaliar desempenho, velocidade de distribuição, paralelismo e eficiência tanto no servidor quanto nos clientes. Dessa forma, o projeto aborda conceitos de computação distribuída, processamento paralelo com GPU, coordenação de tarefas e otimização baseada em blocos de dados.
+---
+
+## 📌 Visão Geral
+
+Este projeto acadêmico e prático consiste na implementação e experimentação de um **algoritmo de cifra de blocos** simétrico desenvolvido em Java.
+
+O objetivo principal é demonstrar na prática o funcionamento de uma cifra de blocos (processando blocos de 64 bits / 8 bytes) e verificar empiricamente o **efeito avalanche**: uma propriedade criptográfica essencial onde uma pequena alteração no texto em claro (como a modificação de poucos bits) gera uma saída cifrada completamente dispersa e imprevisível.
+
+---
+
+## 🔬 Análise do Efeito Avalanche (Experimento Prático)
+
+O repositório inclui arquivos de teste que comprovam a dispersão gerada pelo algoritmo:
+
+| Arquivo Claro | Conteúdo (Texto Puro) | Diferença Binária | Arquivo Cifrado Resultante | Saída Cifrada (Hexadecimal de 64 bits) |
+| :--- | :--- | :--- | :--- | :--- |
+| `texto_A.txt` | `AAAA` | Entrada base | `cifrado_C.enc` | `97 E2 01 61 18 A8 57 88` |
+| `texto_B.txt` | `AAAB` | Apenas o último byte alterado ('A' $\rightarrow$ 'B') | `cifrado_D.enc` | `EF 94 0C 7B 9A 24 AB DC` |
+
+### 🔍 Conclusão do Experimento:
+A alteração de apenas **um caractere** na entrada resultou em um texto cifrado com bytes e bits completamente diferentes em todas as posições do bloco de 64 bits (8 bytes), comprovando a alta taxa de **difusão** e **não linearidade** do algoritmo implementado.
+
+---
+
+## 🛠️ Tecnologias e Ferramentas
+
+- **Linguagem:** [Java](https://www.oracle.com/java/) (JDK 8+)
+- **Estrutura de Projeto:** Módulo IntelliJ IDEA (`algoritmo_de_cifra_de_blocos.iml`)
+- **Compatibilidade de IDEs:** IntelliJ IDEA, Eclipse, NetBeans e VS Code (com `.gitignore` já configurado)
+- **Manipulação de Arquivos:** Fluxos binários (`.enc`) e texto puro (`.txt`)
+
+---
+
+## 📁 Estrutura do Projeto
+
+```text
+algoritmo-de-cifra-de-blocos/
+│
+├── src/                               # Código-fonte Java (classes da cifra e testes)
+│   └── ...
+├── texto_A.txt                        # Amostra de texto claro A ("AAAA")
+├── texto_B.txt                        # Amostra de texto claro B ("AAAB")
+├── cifrado_C.enc                      # Bloco cifrado de 64 bits gerado a partir do texto A
+├── cifrado_D.enc                      # Bloco cifrado de 64 bits gerado a partir do texto B
+├── algoritmo_de_cifra_de_blocos.iml   # Configuração de módulo do IntelliJ IDEA
+├── .gitignore                         # Regras de exclusão para compilações e IDEs
+└── README.md                          # Documentação do projeto
