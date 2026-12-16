@@ -1,0 +1,17 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Java
+*.class
+*.log
+bin/
+out/
+
+# Windows
+Thumbs.db
+Desktop.ini
+mintty.*.png
+
+# Configuracoes confidenciais
+.env
